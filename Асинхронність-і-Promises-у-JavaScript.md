@@ -291,3 +291,61 @@ sync 2
 All files processed
 */
 ~~~
+
+### Promise.resolve()
+
+Повертає проміс із асинхронною операцією, що повертає у якості результату значення, що було передане у цю функцію.
+~~~javascript
+console.log("sync 1");
+Promise.resolve(42)
+	.then(result => console.log("async 1. result: " + result));
+console.log("sync 2");
+
+/* output
+sync 1
+sync 2
+async 1. result: 42
+*/
+~~~
+
+### Promise.reject()
+
+Повертає проміс із асинхронною операцією, що генерує помилку із значенням, що було передане у цю функцію.
+~~~javascript
+console.log("sync 1");
+Promise.reject("Some error")
+	.then(result => console.log("async 1. result: " + result))
+	.catch(err => console.log("Error: " + err));
+console.log("sync 2");
+
+/* output
+sync 1
+sync 2
+Error: Some error
+*/
+~~~
+
+### Promise.all()
+
+За допомогою функції `Promise.all()` можна об'єднати декілька промісів у масиві для їх одночасного виконання. У такому випадку у `then()` передається масив результатів коли всі проміси завершать свої асинхронні операції:
+
+[[/images/promiseall.png]]
+
+Відповідний код:
+~~~javascript
+console.log("sync 1");
+Promise.all([
+	Promise.resolve(1),
+	Promise.resolve("X"),
+	Promise.resolve({})
+])
+	.then(([p1, p2, p3]) => console.log("async 1. results: " + p1 + " | " + p2 + " | " + p3))
+	.catch(err => console.log("Error: " + err));
+console.log("sync 2");
+
+/* output
+sync 1
+sync 2
+async 1. results: 1 | X | [object Object]
+*/
+~~~
