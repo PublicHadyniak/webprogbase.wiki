@@ -292,6 +292,8 @@ All files processed
 */
 ~~~
 
+## Методи Promise
+
 ### Promise.resolve()
 
 Повертає проміс із асинхронною операцією, що повертає у якості результату значення, що було передане у цю функцію.
@@ -347,5 +349,67 @@ console.log("sync 2");
 sync 1
 sync 2
 async 1. results: 1 | X | [object Object]
+*/
+~~~
+
+### Promise.race()
+
+Повертає значення того проміса із масиву промісів, який обчислив результат своєї асинхронної операції першим.
+
+~~~javascript
+console.log("sync 1");
+Promise.race([
+	Promise.resolve(2),
+	Promise.resolve(3),
+	Promise.resolve(1)
+])
+	.then(firstResult => console.log("async 1. result: " + firstResult))
+	.catch(err => console.log("Error: " + err));
+console.log("sync 2");
+
+/* output
+sync 1
+sync 2
+async 1. result: 2
+*/
+~~~
+
+## Створення власних промісів
+
+Для створення власних промісів використовується конструкція:
+~~~javascript
+new Promise( function(resolve, reject) { ... } );
+~~~
+
+Наприклад, створення функції, що працює аналогічно `Promise.resolve()`:
+~~~javascript
+function myResolve(value) {
+	return new Promise(function(resolve, reject) {
+		resolve(value);
+	});
+}
+
+myResolve(32)
+	.then(x => console.log(x));
+	
+/* output
+32
+*/
+~~~
+
+Створення функції, що працює аналогічно `Promise.reject()`:
+~~~javascript
+
+function myReject(err) {
+	return new Promise(function(resolve, reject) {
+		reject(err);
+	});
+}
+
+myReject("Some error!")
+	.catch(err => console.log(err));
+	
+/* output
+Some error!
 */
 ~~~
