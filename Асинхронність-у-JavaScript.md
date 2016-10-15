@@ -58,7 +58,7 @@ fs.readFile('main.js', (err, data) => {
 const fs = require('fs');
 fs.readFile('main.js', (err, data) => {
     if (!err) {
-        console.log("file contents: " + err.toString());
+        console.log("file contents: " + data.toString());
     }
     // err is null - no error occured
 });
