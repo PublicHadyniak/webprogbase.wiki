@@ -1,92 +1,109 @@
 # Promises
 
-Проміси дозволяють перетворити код:
-~~~javascript
-const fs = require('fs');
-console.log("sync 1");
-fs.readFile('main.js', (error, mainJSText) => {
-	if (err) {
-		console.log("Some error");
-	} else {
-		console.log("async 1 result: " + String(mainJSText));
-	}
-});
-console.log("sync 2");
-/* output
-sync 1
-sync 2
-async 1 result: <file contents>
-*/
-~~~
+__Promises__ - спеціальні об'єкти JavaScript, які дозволяють позбутися вкладених колбеків у ланцюжку асинхронних викликів функцій. 
 
-На такий:
-~~~javascript
-const fs = require('fs-promise');
-console.log("sync 1");
-fs.readFile('main.js')
-	.then(mainJSText => console.log("async 1 result: " + String(mainJSText)))
-	.catch(error => console.log("Some error"));
-console.log("sync 2");
+Проміси підтримують не всі асинхронні функції JavaScript. Наприклад, для використання промісів для асинхронного зчитування вмісту файлів, необхідно встановити модуль `fs-promise`.
 
-/* output
-sync 1
-sync 2
-async 1 result: <file contents>
-*/
-~~~
-
-Функція `fs.readFile()` із модуля `fs-promise` не приймає колбек для виконання після завершення асинхронної операції, а повертає спеціальний об'єкт типу `Promise`, у якому, за допомогою функції `then()` можна задати даний колбек на успішне виконання, а також за допомогою функції `catch()` можна задати інший колбек на виконання при виникненні помилки.
-
-Оскільки функція `then()` також повертає проміс, можна зробити цепочку викликів функцій `then()` і даний код:
+Функція `fs.readFile()` із `fs-promise` не приймає колбек для обробки результату асинхронної операції, а повертає екземпляр проміс-об'єкта.
 
 ~~~javascript
 const fs = require('fs-promise');
-console.log("sync 1");
-fs.readFile('main.js')
-	.then(x => {
-		console.log("async 1 sync 1");
-		console.log("async 1 sync 2");
-		console.log("async 1 sync 3");
-	})
-	.catch(error => console.log("Some error"));
-console.log("sync 2");
-
-
-/* output
-sync 1
-sync 2
-async 1 sync 1
-async 1 sync 2
-async 1 sync 3
-*/
+var promise = fs.readFile('main.js');
 ~~~
 
-Можна записати як:
+Кожен проміс має метод для встановлення обробника (колбека) асинхронного результату `then(callback)` та метод для встановлення обробника (колбека) асинхронної помилки `catch(callback)`:
 ~~~javascript
 const fs = require('fs-promise');
-console.log("sync 1");
-fs.readFile('main.js')
-	.then(x => console.log("async 1"))
-	.then(x => console.log("async 2"))
-	.then(x => console.log("async 3"))
-	.catch(error => console.log("Some error"));
-console.log("sync 2");
-
-
-/* output
-sync 1
-sync 2
-async 1
-async 2
-async 3
-*/
+let promise = fs.readFile('main.js');
+promise.then(mainJSText => console.log("async 1 result: " + String(mainJSText)));
 ~~~
 
-Але зверніть увагу на те, що із 3-х синхронних команд у колбеці в першому прикладі було зроблено 3 асинхронні команди у кожному із колбеків другого прикладу.
+При цьому виклик функції `then()` не тільки реєструє колбек, а також повертає проміс:
 
-Отже, у другому прикладі виконується ланцюжок викликів колбеків асинхронних операцій.
+~~~javascript
+const fs = require('fs-promise');
+let promise = fs.readFile('main.js');
+let promise2 = promise.then(mainJSText => console.log("async 1 result: " + String(mainJSText)));
+~~~
 
-Між ними можна передавати дані:
+Оскільки метод `then()` також повертає проміс, можна зробити ланцюжок викликів методів `then()`.
+
+Стандартна функція `Promise.resolve(x)` повертає проміс, який лише асинхронно повертає значення `х`.
+~~~javascript
+Promise.resolve(42)
+    .then(x => console.log(x));
+// 42
+~~~
+
+Якщо колбеу-функція у `then()` повертає якесь значення:
+~~~javascript
+let promise = Promise.resolve(42)
+    .then(x => {
+       console.log(x);  // 42
+       return 13;  // as Promise.resolve(13)
+    });
+// 42
+~~~
+
+Тоді `promise` асинхронно поверне це значення і його можна обробити у `then()` цього `promise`:
+
+~~~javascript
+let promise = Promise.resolve(42)
+    .then(x => {
+       console.log(x);  // 42
+       return 13;
+    });
+promise.then(x => console.log(x));  // 13
+// 42
+// 13
+~~~
+
+Або простіше:
+
+~~~javascript
+Promise.resolve(42)
+    .then(x => {
+       console.log(x);  // 42
+       return 13;
+    })
+    .then(x => console.log(x));  // 13
+// 42
+// 13
+~~~
+
+Такий ланцюжок можна продовжити:
+~~~javascript
+Promise.resolve(42)
+    .then(x => {
+       console.log(x);  // 42
+       return 13;
+    })
+    .then(x => {
+       console.log(x);  // 13
+       return -50;
+    })
+    .then(x => console.log(x));  // -50
+// 42
+// 13
+// -50
+~~~
+
+При цьому кожен із результатів обробляється асинхронно і даний ланцюжок є послідовністю асинхронних викликів.
+
+Якщо у одному із послідовності таких викликів сталася помилка, то виконання ланцюжка припиняється, а помилка передається у `catch()` колбек, який зазвичай розміщують так:
+~~~javascript
+Promise.resolve(42)
+    .then(x => {  // 42
+       return 13;
+    })
+    .then(x => {  // 13
+       return -50;
+    })  
+    .then(x => console.log(x))  // -50
+    .catch(err => console.log('error: ' + err);
+~~~
+
+Ще приклад передачі даних між асинхронними викликами:
 ~~~javascript
 const fs = require('fs-promise');
 console.log("sync 1");
@@ -104,7 +121,6 @@ fs.readFile('main.js')
 	})
 	.catch(error => console.log("Some error"));
 console.log("sync 2");
-
 
 /* output
 sync 1
@@ -136,7 +152,7 @@ file 2 contents: <>
 */
 ~~~
 
-Отже, таким чином, можна вирішити `callback-hell`:
+Отже, за допомогою промісів, можна вирішити `callback-hell`:
 ~~~javascript
 const fs = require('fs-promise');
 console.log("sync 1");
