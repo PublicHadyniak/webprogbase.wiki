@@ -22,6 +22,8 @@ let promise = fs.readFile('main.js');
 promise.catch(err => console.log("async error: " + String(err)));
 ~~~
 
+Асинхронна операція не почне виконуватись, поки для проміса не викличуть один із його методів (`then()` або `catch()`).
+
 При цьому виклик функції `then()` не тільки реєструє колбек, а також повертає проміс:
 
 ~~~javascript
@@ -104,7 +106,7 @@ Promise.resolve(42)
        return -50;
     })  
     .then(x => console.log(x))  // -50
-    .catch(err => console.log('error: ' + err);
+    .catch(err => console.log('error: ' + err));
 ~~~
 
 Ще приклад передачі даних між асинхронними викликами:
