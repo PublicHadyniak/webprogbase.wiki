@@ -12,11 +12,18 @@ var promise = fs.readFile('main.js');
 ~~~
 
 Кожен проміс має метод для встановлення обробника (колбека) асинхронного результату `then(callback)` та метод для встановлення обробника (колбека) асинхронної помилки `catch(callback)`:
+
+[[/images/promiseThen1.png]]
+
 ~~~javascript
 const fs = require('fs-promise');
 let promise = fs.readFile('main.js');
 promise.then(mainJSText => console.log("async 1 result: " + String(mainJSText)));
-//
+~~~
+
+[[/images/promiseCatch1.png]]
+
+~~~javascript
 const fs = require('fs-promise');
 let promise = fs.readFile('main.js');
 promise.catch(err => console.log("async error: " + String(err)));
@@ -95,6 +102,8 @@ Promise.resolve(42)
 ~~~
 
 При цьому кожен із результатів обробляється асинхронно і даний ланцюжок є послідовністю асинхронних викликів.
+
+[[/images/promiseChain1.png]]
 
 Якщо у одному із послідовності таких викликів сталася помилка, то виконання ланцюжка припиняється, а помилка передається у `catch()` колбек, який зазвичай розміщують так:
 ~~~javascript
