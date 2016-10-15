@@ -228,3 +228,5 @@ async 3 result: <file3.txt contents>
 async 4 result: <file4.txt contents>
 */
 ~~~
+
+Вирішити цю проблему допомагають [JavaScript Promises](/PublicHadyniak/webprogbase/wiki/JavaScript-Promises).
