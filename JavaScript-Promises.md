@@ -16,6 +16,10 @@ var promise = fs.readFile('main.js');
 const fs = require('fs-promise');
 let promise = fs.readFile('main.js');
 promise.then(mainJSText => console.log("async 1 result: " + String(mainJSText)));
+//
+const fs = require('fs-promise');
+let promise = fs.readFile('main.js');
+promise.catch(err => console.log("async error: " + String(err)));
 ~~~
 
 При цьому виклик функції `then()` не тільки реєструє колбек, а також повертає проміс:
@@ -35,7 +39,7 @@ Promise.resolve(42)
 // 42
 ~~~
 
-Якщо колбеу-функція у `then()` повертає якесь значення:
+Якщо колбек-функція у `then()` повертає якесь значення:
 ~~~javascript
 let promise = Promise.resolve(42)
     .then(x => {
