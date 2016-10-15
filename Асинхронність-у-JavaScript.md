@@ -105,13 +105,14 @@ console.log(2);
 
 [[/images/syncOwn1.png]]
 
-Для створення асинхронної функції потрібно додати у параметри функції колбек функцію `callback`, яка прийматиме 1 параметр - число. Але виклик цієї колбек-функції потрібно обгорнути у стандартну функцію `process.nextTick()`. Але при цьому залишимо повернення синхронного результату із цієї функції:
+Для створення асинхронної функції потрібно додати у параметри функції колбек функцію `callback`, яка прийматиме 1 параметр - число, що є результатом роботи її асинхронної операції. Але виклик цієї колбек-функції потрібно обгорнути у стандартну функцію `process.nextTick()`:
+
 ~~~javascript
 function getAsyncResult(callback) {
     process.nextTick(() => {
-        callback(42);
+        callback(42);  // async result
     });
-    return 13;
+    return 13;  // sync result
 }
 console.log(1);
 console.log(getAsyncResult(result => console.log("Async: " + result)));
