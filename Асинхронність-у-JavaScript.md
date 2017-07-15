@@ -68,7 +68,7 @@ fs.readFile('main.js', (err, data) => {
 
 Якщо ж помилки не сталося і вміст файлу був успішно зчитаний, то значення `err` - `null`, а `data` містить буфер із байтами вмісту вказаного текстового файлу:
 
-~~~~javascript                  
+~~~javascript                  
 const fs = require('fs');
 fs.readFile('main.js', (err, data) => {
     if (!err) {
@@ -79,7 +79,8 @@ fs.readFile('main.js', (err, data) => {
 ~~~
 
 Послідовність виводу із асинхронною функцією:
-~~~~javascript                  
+
+~~~javascript                  
 const fs = require('fs');
 console.log("sync 1");
 console.log("sync 2");
@@ -94,7 +95,7 @@ sync 2
 sync 3
 async result: <main.js contents here>
 */
-~~~~
+~~~
 
 Перевага асинхронної функції `fs.readFile()` над її синхронним аналогом `fs.readFileSync()` у тому, що операція зчитування файлу із файлової системи не блокує виконання всієї програми, а виконується паралельно із іншими синхронними функціями, що слідують виклику `fs.readFile()`.
 
